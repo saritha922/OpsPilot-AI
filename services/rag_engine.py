@@ -31,12 +31,10 @@ CHROMA_DIR = PROJECT_ROOT / "chroma_db"
 # --------------------------------------------------
 
 def get_gemini_client():
-    """Create Gemini client using API key from .env."""
+    """Create Gemini client using API key."""
 
     if not API_KEY:
-        raise ValueError(
-            "GEMINI_API_KEY is missing. Please check your .env file."
-        )
+        raise ValueError("GEMINI_API_KEY is missing.")
 
     return genai.Client(api_key=API_KEY)
 
@@ -56,7 +54,7 @@ collection = chroma_client.get_or_create_collection(
 # --------------------------------------------------
 
 def get_embedding(text, task_type="RETRIEVAL_DOCUMENT"):
-    """Convert text into a vector embedding using Gemini."""
+    """Convert text into a vector embedding."""
 
     client = get_gemini_client()
 
@@ -114,20 +112,16 @@ def split_into_chunks(text, max_chars=1000):
 # --------------------------------------------------
 
 def index_knowledge(rebuild=False):
-    """Create embeddings and save knowledge in ChromaDB."""
+    """Manually index knowledge files into ChromaDB."""
 
     global collection
 
-    # If already indexed, avoid duplicate indexing
     if collection.count() > 0 and not rebuild:
-
         print(
             f"Knowledge already indexed: {collection.count()} chunks"
         )
-
         return
 
-    # Delete old collection when rebuilding
     if rebuild:
 
         try:
@@ -143,9 +137,7 @@ def index_knowledge(rebuild=False):
             metadata={"hnsw:space": "cosine"}
         )
 
-    # Check knowledge folder
     if not KNOWLEDGE_DIR.exists():
-
         raise FileNotFoundError(
             f"Knowledge folder not found: {KNOWLEDGE_DIR}"
         )
@@ -153,9 +145,8 @@ def index_knowledge(rebuild=False):
     files = list(KNOWLEDGE_DIR.glob("*.md"))
 
     if not files:
-
         raise FileNotFoundError(
-            "No Markdown files found inside the knowledge folder."
+            "No Markdown files found inside knowledge folder."
         )
 
     ids = []
@@ -197,9 +188,7 @@ def index_knowledge(rebuild=False):
             embeddings.append(embedding)
 
     if not documents:
-
         print("No knowledge chunks found.")
-
         return
 
     collection.add(
@@ -219,26 +208,23 @@ def index_knowledge(rebuild=False):
 # --------------------------------------------------
 
 def retrieve_context(query, top_k=3):
-    """Find the most relevant knowledge chunks for a query."""
+    """Find relevant knowledge chunks for a query."""
 
+    # Empty query check
     if not query or not query.strip():
         return ""
 
-    # IMPORTANT:
-    # Do not index knowledge during a live request.
-    # Render may have an empty ChromaDB database because
-    # the database folder is not included in GitHub.
-    # Return empty context so analyzer.py can use its
-    # local troubleshooting fallback.
-
-    if collection.count() == 0:
-
-        print(
-            "Knowledge base is empty. Using local fallback."
-        )
-
+    # If Gemini key is unavailable, use local fallback
+    if not API_KEY:
+        print("Gemini key missing. Using local fallback.")
         return ""
 
+    # Do not index knowledge during a live request
+    if collection.count() == 0:
+        print("Knowledge base is empty. Using local fallback.")
+        return ""
+
+    # Generate query embedding
     query_embedding = get_embedding(
         query,
         task_type="RETRIEVAL_QUERY"
@@ -280,15 +266,18 @@ def retrieve_context(query, top_k=3):
 
 
 # --------------------------------------------------
-# 7. Test RAG engine
+# 7. Manual test
 # --------------------------------------------------
 
 if __name__ == "__main__":
 
     # Manual indexing only when running this file directly.
-    # This does not happen during a live Flask request.
+    # Never index automatically during a Flask request.
 
-    index_knowledge()
+    if API_KEY:
+        index_knowledge()
+    else:
+        print("Gemini key missing. Skipping indexing.")
 
     test_query = (
         "Database connection timeout and connection pool exhausted"
