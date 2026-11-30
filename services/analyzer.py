@@ -411,26 +411,48 @@ def analyze_logs(log_text):
     2. Gemini LLM analysis
     3. Local fallback if Gemini is unavailable
     """
-        # Detect healthy logs before retrieving RAG context
+
+    # --------------------------------------------------
+    # 1. Detect healthy logs first
+    # --------------------------------------------------
+
     if is_healthy_log(log_text):
         return healthy_log_analysis()
-    # Retrieve relevant runbook context from ChromaDB
-    rag_context = retrieve_rag_context(log_text)
 
-    # Keyword matching is retained as an additional fallback
-    matches = retrieve_guidance(log_text)
+    # --------------------------------------------------
+    # 2. Check Gemini API key
+    # --------------------------------------------------
 
     api_key = os.getenv(
         "GEMINI_API_KEY",
         ""
     ).strip()
 
-    # If Gemini key is missing, use local analysis
+    # If API key is missing, skip RAG and Gemini
+    # Use local analysis directly
     if not api_key:
+        print(
+            "Gemini key missing. "
+            "Skipping RAG and using local analysis."
+        )
+
         return basic_analysis(
             log_text,
-            rag_context=rag_context
+            rag_context=""
         )
+
+    # --------------------------------------------------
+    # 3. Retrieve RAG context
+    # --------------------------------------------------
+
+    rag_context = retrieve_rag_context(log_text)
+
+    # Keyword matching as an additional fallback
+    matches = retrieve_guidance(log_text)
+
+    # --------------------------------------------------
+    # 4. Gemini analysis
+    # --------------------------------------------------
 
     try:
         from google import genai
@@ -443,7 +465,7 @@ def analyze_logs(log_text):
         if rag_context:
             context = rag_context
 
-        # If vector retrieval is unavailable, use keyword guidance
+        # If RAG is unavailable, use keyword guidance
         elif matches:
             context = "\n\n".join(
                 f"Source: {item['topic']}\n"
@@ -467,8 +489,8 @@ Rules:
 - Label uncertain causes as possible causes.
 - Use the retrieved troubleshooting context.
 - Do not invent documentation sources.
-- Mention the source filenames or topic names when available.
-- Do not expose passwords, API keys, tokens, or other secrets.
+- Mention source filenames or topic names when available.
+- Do not expose passwords, API keys, tokens, or secrets.
 - Give clear, practical troubleshooting steps.
 - Severity must be Low, Medium, High, or Critical.
 
@@ -493,15 +515,16 @@ RETRIEVED TROUBLESHOOTING CONTEXT:
         )
 
         response = generate_with_retry(
-    client=client,
-    model=model,
-    prompt=prompt,
-    retries=2
-    )
+            client=client,
+            model=model,
+            prompt=prompt,
+            retries=2
+        )
+
         raw = response.text or ""
         raw = raw.strip()
 
-        # Remove Markdown code fences if Gemini returns them
+        # Remove Markdown code fences if returned
         if raw.startswith("```"):
             raw = raw.split(
                 "\n",
@@ -514,13 +537,37 @@ RETRIEVED TROUBLESHOOTING CONTEXT:
         data = json.loads(raw)
 
         # Ensure expected fields exist
-        data.setdefault("summary", "Log analysis completed.")
-        data.setdefault("severity", "Medium")
-        data.setdefault("likely_cause", "Unknown")
-        data.setdefault("evidence", extract_evidence(log_text))
-        data.setdefault("resolution_steps", [])
-        data.setdefault("sources", [])
+        data.setdefault(
+            "summary",
+            "Log analysis completed."
+        )
 
+        data.setdefault(
+            "severity",
+            "Medium"
+        )
+
+        data.setdefault(
+            "likely_cause",
+            "Unknown"
+        )
+
+        data.setdefault(
+            "evidence",
+            extract_evidence(log_text)
+        )
+
+        data.setdefault(
+            "resolution_steps",
+            []
+        )
+
+        data.setdefault(
+            "sources",
+            []
+        )
+
+        # Set analysis mode
         data["mode"] = (
             f"Gemini LLM + ChromaDB vector RAG ({model})"
             if rag_context
@@ -529,7 +576,12 @@ RETRIEVED TROUBLESHOOTING CONTEXT:
 
         return data
 
+    # --------------------------------------------------
+    # 5. Local fallback if Gemini fails
+    # --------------------------------------------------
+
     except Exception as exc:
+
         print(
             "Gemini analysis failed:",
             str(exc)[:250]
@@ -553,4 +605,3 @@ RETRIEVED TROUBLESHOOTING CONTEXT:
         )
 
         return result
- 
