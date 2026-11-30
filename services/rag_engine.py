@@ -90,12 +90,14 @@ def split_into_chunks(text, max_chars=1000):
     for paragraph in paragraphs:
 
         if len(current_chunk) + len(paragraph) <= max_chars:
+
             if current_chunk:
                 current_chunk += "\n\n"
 
             current_chunk += paragraph
 
         else:
+
             if current_chunk:
                 chunks.append(current_chunk)
 
@@ -118,17 +120,21 @@ def index_knowledge(rebuild=False):
 
     # If already indexed, avoid duplicate indexing
     if collection.count() > 0 and not rebuild:
+
         print(
             f"Knowledge already indexed: {collection.count()} chunks"
         )
+
         return
 
     # Delete old collection when rebuilding
     if rebuild:
+
         try:
             chroma_client.delete_collection(
                 name=COLLECTION_NAME
             )
+
         except Exception:
             pass
 
@@ -139,6 +145,7 @@ def index_knowledge(rebuild=False):
 
     # Check knowledge folder
     if not KNOWLEDGE_DIR.exists():
+
         raise FileNotFoundError(
             f"Knowledge folder not found: {KNOWLEDGE_DIR}"
         )
@@ -146,6 +153,7 @@ def index_knowledge(rebuild=False):
     files = list(KNOWLEDGE_DIR.glob("*.md"))
 
     if not files:
+
         raise FileNotFoundError(
             "No Markdown files found inside the knowledge folder."
         )
@@ -189,7 +197,9 @@ def index_knowledge(rebuild=False):
             embeddings.append(embedding)
 
     if not documents:
+
         print("No knowledge chunks found.")
+
         return
 
     collection.add(
@@ -214,9 +224,20 @@ def retrieve_context(query, top_k=3):
     if not query or not query.strip():
         return ""
 
+    # IMPORTANT:
+    # Do not index knowledge during a live request.
+    # Render may have an empty ChromaDB database because
+    # the database folder is not included in GitHub.
+    # Return empty context so analyzer.py can use its
+    # local troubleshooting fallback.
+
     if collection.count() == 0:
-        print("Knowledge base is empty. Indexing now...")
-        index_knowledge()
+
+        print(
+            "Knowledge base is empty. Using local fallback."
+        )
+
+        return ""
 
     query_embedding = get_embedding(
         query,
@@ -229,12 +250,22 @@ def retrieve_context(query, top_k=3):
         include=["documents", "metadatas"]
     )
 
-    documents = results.get("documents", [[]])[0]
-    metadatas = results.get("metadatas", [[]])[0]
+    documents = results.get(
+        "documents",
+        [[]]
+    )[0]
+
+    metadatas = results.get(
+        "metadatas",
+        [[]]
+    )[0]
 
     context_parts = []
 
-    for document, metadata in zip(documents, metadatas):
+    for document, metadata in zip(
+        documents,
+        metadatas
+    ):
 
         source = metadata.get(
             "source",
@@ -253,6 +284,9 @@ def retrieve_context(query, top_k=3):
 # --------------------------------------------------
 
 if __name__ == "__main__":
+
+    # Manual indexing only when running this file directly.
+    # This does not happen during a live Flask request.
 
     index_knowledge()
 
