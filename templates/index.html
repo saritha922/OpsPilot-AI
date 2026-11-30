@@ -1,0 +1,139 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpsPilot AI | Incident Troubleshooting</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">O</span>
+      <div>
+        <strong>OpsPilot AI</strong>
+        <small>Incident intelligence</small>
+      </div>
+    </div>
+    <span class="status"><i></i> Troubleshooting workspace</span>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <p class="eyebrow">AI-POWERED INCIDENT RESPONSE</p>
+      <h1>Understand the error.<br><span>Find the next step.</span></h1>
+      <p class="lead">
+        Paste an error log or upload a log file. OpsPilot analyzes the
+        evidence and suggests troubleshooting steps using its knowledge
+        base and optional Gemini LLM.
+      </p>
+      <div class="chips">
+        <span>Python</span>
+        <span>RAG</span>
+        <span>Gemini LLM</span>
+        <span>Incident analysis</span>
+      </div>
+    </section>
+
+    <!-- Incident analysis form -->
+    <section class="panel input-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Analyze an incident</h2>
+          <p>Do not upload passwords, tokens, or private customer data.</p>
+        </div>
+        <span class="step">01</span>
+      </div>
+
+      <form id="analyze-form">
+        <label for="log_text">Error logs</label>
+        <textarea
+          id="log_text"
+          name="log_text"
+          placeholder="Paste traceback, server logs, or error messages here..."
+        ></textarea>
+
+        <div class="or"><span>OR UPLOAD A LOG FILE</span></div>
+
+        <label class="upload" for="log_file">
+          <span class="upload-icon">↑</span>
+          <span>
+            <strong>Choose .txt, .log or .json</strong>
+            <small>Maximum 5 MB</small>
+          </span>
+          <input
+            id="log_file"
+            name="log_file"
+            type="file"
+            accept=".txt,.log,.json"
+          >
+        </label>
+
+        <button id="submit-btn" type="submit">
+          Analyze incident <span>→</span>
+        </button>
+      </form>
+
+      <div class="demo">
+        <button type="button" id="demo-btn">Load demo error</button>
+        <span>Try a sample database incident</span>
+      </div>
+    </section>
+
+    <!-- Analysis results -->
+    <section
+      id="results"
+      class="panel results-panel hidden"
+      aria-live="polite"
+    >
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">ANALYSIS RESULTS</p>
+          <h2>Incident assessment</h2>
+        </div>
+        <span class="step">02</span>
+      </div>
+      <div id="result-content"></div>
+    </section>
+
+    <!-- Incident History -->
+    <section class="panel history-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">INCIDENT MANAGEMENT</p>
+          <h2>Incident history</h2>
+          <p>Review previously analyzed incidents.</p>
+        </div>
+        <button type="button" id="refresh-history-btn">
+          Refresh ↻
+        </button>
+      </div>
+
+      <div id="history-status" aria-live="polite">
+        Loading incident history...
+      </div>
+
+      <div id="history-list"></div>
+
+      <!-- Selected incident details -->
+      <div id="history-details" class="hidden">
+        <div class="panel-heading">
+          <h3>Incident details</h3>
+          <button type="button" id="close-history-details">
+            Close ×
+          </button>
+        </div>
+        <div id="history-detail-content"></div>
+      </div>
+    </section>
+
+    <p class="footnote">
+      Prototype: AI suggestions may be incorrect. Verify steps before
+      applying them to any real system.
+    </p>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
