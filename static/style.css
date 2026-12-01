@@ -457,9 +457,46 @@ button{font-family:inherit;cursor:pointer}#submit-btn{margin-top:20px;width:100%
 
 #toggle-history-btn {
     position: absolute !important;
-    top: 124px !important;
-    right: 32px !important;
+    top: -20px !important;
+    right: -12px !important;
     left: auto !important;
     bottom: auto !important;
     z-index: 9999 !important;
+}
+
+
+
+
+/* OpsPilot AI Background Image */
+body {
+    background:
+        linear-gradient(
+            rgba(5, 10, 25, 0.55),
+            rgba(5, 10, 25, 0.75)
+        ),
+        url("/static/background.jpg") center center / cover no-repeat fixed !important;
+}
+
+/* Keep content above background */
+body > * {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* OpsPilot AI Background Image */
+body {
+    background:
+        linear-gradient(
+            rgba(5, 10, 25, 0.55),
+            rgba(5, 10, 25, 0.75)
+        ),
+        url("https://img.freepik.com/premium-photo/futuristic-office-space-with-hightech-digital-interfaces-smart-technology-workplace-concept-modern-office-design-ai_372197-16434.jpg?w=2000")
+        center center / cover no-repeat fixed !important;
+}
+
+/* Keep content above background */
+body > * {
+    position: relative;
+    z-index: 1;
 }

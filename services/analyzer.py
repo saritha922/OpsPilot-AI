@@ -6,7 +6,7 @@ import time
 from services.rag_engine import retrieve_context
 
 
-def generate_with_retry(client, model, prompt, retries=2):
+def generate_with_retry(client, model, prompt, retries=0):
     """
     Retry Gemini when the server is temporarily busy.
     """
@@ -418,13 +418,6 @@ def analyze_logs(log_text):
 
     if is_healthy_log(log_text):
         return healthy_log_analysis()
-    # TEMPORARY TEST: bypass Gemini and RAG
-    print("DEBUG: Using local analysis only")
-
-    return basic_analysis(
-        log_text,
-        rag_context=""
-    )
     # --------------------------------------------------
     # 2. Check Gemini API key
     # --------------------------------------------------
