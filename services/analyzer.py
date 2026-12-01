@@ -418,7 +418,13 @@ def analyze_logs(log_text):
 
     if is_healthy_log(log_text):
         return healthy_log_analysis()
+    # TEMPORARY TEST: bypass Gemini and RAG
+    print("DEBUG: Using local analysis only")
 
+    return basic_analysis(
+        log_text,
+        rag_context=""
+    )
     # --------------------------------------------------
     # 2. Check Gemini API key
     # --------------------------------------------------
