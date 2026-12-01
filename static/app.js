@@ -5,80 +5,111 @@ const resultContent = document.getElementById("result-content");
 const submitBtn = document.getElementById("submit-btn");
 const demoBtn = document.getElementById("demo-btn");
 
-const historyStatus = document.getElementById("history-status");
-const historyList = document.getElementById("history-list");
-const historyDetails = document.getElementById("history-details");
-const historyDetailContent = document.getElementById(
-  "history-detail-content"
-);
-const refreshHistoryBtn = document.getElementById(
-  "refresh-history-btn"
-);
-const closeHistoryBtn = document.getElementById(
-  "close-history-details"
-);
+const projectNameInput = document.getElementById("project_name");
+const toggleHistoryBtn = document.getElementById("toggle-history-btn");
+
+
+// --------------------------------------------------
+// Open separate History page
+// --------------------------------------------------
+
+if (toggleHistoryBtn) {
+  toggleHistoryBtn.addEventListener("click", () => {
+    window.location.href = "/history";
+  });
+}
+
 
 // --------------------------------------------------
 // Demo error
 // --------------------------------------------------
 
-demoBtn.addEventListener("click", () => {
-  document.getElementById("log_text").value =
+if (demoBtn) {
+  demoBtn.addEventListener("click", () => {
+    if (projectNameInput) {
+      projectNameInput.value = "Database Demo";
+    }
+
+    document.getElementById("log_text").value =
 `2026-11-28 14:02:01 ERROR Database connection timeout
 2026-11-28 14:02:03 ERROR Connection pool exhausted
 2026-11-28 14:02:05 ERROR HTTP 500 Internal Server Error`;
-});
+  });
+}
+
 
 // --------------------------------------------------
 // Analyze incident
 // --------------------------------------------------
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+if (form) {
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  const formData = new FormData(form);
-  const logText = String(formData.get("log_text") || "").trim();
-  const logFile = formData.get("log_file");
+    const formData = new FormData(form);
 
-  if (!logText && (!logFile || !logFile.name)) {
-    alert("Paste logs or choose a file first.");
-    return;
-  }
+    const projectName = String(
+      formData.get("project_name") || ""
+    ).trim();
 
-  submitBtn.disabled = true;
-  submitBtn.innerHTML =
-    "Analyzing logs <span class='spinner'></span>";
+    const logText = String(
+      formData.get("log_text") || ""
+    ).trim();
 
-  resultPanel.classList.remove("hidden");
+    const logFile = formData.get("log_file");
 
-  resultContent.innerHTML =
-    "<p class='loading'>Reading logs and checking troubleshooting knowledge…</p>";
+    if (!projectName) {
+      alert("Please enter a project name.");
 
-  try {
-    const response = await fetch("/api/analyze", {
-      method: "POST",
-      body: formData
-    });
+      if (projectNameInput) {
+        projectNameInput.focus();
+      }
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Analysis failed");
+      return;
     }
 
-    renderResult(data);
+    if (!logText && (!logFile || !logFile.name)) {
+      alert("Paste logs or choose a file first.");
+      return;
+    }
 
-    // Refresh history after a successful analysis
-    await loadIncidentHistory();
+    submitBtn.disabled = true;
 
-  } catch (error) {
+    submitBtn.innerHTML =
+      "Analyzing logs <span class='spinner'></span>";
+
+    resultPanel.classList.remove("hidden");
+
     resultContent.innerHTML =
-      `<div class="error">${escapeHtml(error.message)}</div>`;
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.innerHTML = "Analyze incident <span>→</span>";
-  }
-});
+      "<p class='loading'>Analyzing logs and checking troubleshooting knowledge...</p>";
+
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Analysis failed");
+      }
+
+      renderResult(data);
+
+    } catch (error) {
+      resultContent.innerHTML =
+        `<div class="error">${escapeHtml(error.message)}</div>`;
+
+    } finally {
+      submitBtn.disabled = false;
+
+      submitBtn.innerHTML =
+        "Analyze incident <span>→</span>";
+    }
+  });
+}
+
 
 // --------------------------------------------------
 // Render analysis result
@@ -91,7 +122,9 @@ function renderResult(data) {
       .join("");
 
   const sources = (data.sources || [])
-    .map(source => `<span>${escapeHtml(String(source))}</span>`)
+    .map(source =>
+      `<span>${escapeHtml(String(source))}</span>`
+    )
     .join("");
 
   resultContent.innerHTML = `
@@ -102,6 +135,7 @@ function renderResult(data) {
     <div class="metrics">
       <div class="metric">
         <small>SEVERITY</small>
+
         <strong class="severity ${escapeHtml(
           String(data.severity || "unknown").toLowerCase()
         )}">
@@ -111,7 +145,10 @@ function renderResult(data) {
 
       <div class="metric">
         <small>LIKELY CAUSE</small>
-        <strong>${escapeHtml(data.likely_cause || "Unknown")}</strong>
+
+        <strong>
+          ${escapeHtml(data.likely_cause || "Unknown")}
+        </strong>
       </div>
     </div>
 
@@ -127,6 +164,7 @@ function renderResult(data) {
 
     <div class="result-block">
       <h3>Knowledge sources</h3>
+
       <div class="source-tags">
         ${sources || "<span>No matching source found</span>"}
       </div>
@@ -142,183 +180,15 @@ function renderResult(data) {
         ? `<div class="notice">${escapeHtml(data.notice)}</div>`
         : ""
     }
+
+    ${
+      data.history_notice
+        ? `<div class="notice">${escapeHtml(data.history_notice)}</div>`
+        : ""
+    }
   `;
 }
 
-// --------------------------------------------------
-// Load incident history
-// --------------------------------------------------
-
-async function loadIncidentHistory() {
-  historyStatus.textContent = "Loading incident history...";
-  historyList.innerHTML = "";
-
-  try {
-    const response = await fetch("/api/history");
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Could not load incident history");
-    }
-
-    // Supports either a direct array or an object containing incidents
-    const incidents = Array.isArray(data)
-      ? data
-      : data.incidents || data.history || [];
-
-    if (!incidents.length) {
-      historyStatus.textContent = "No incidents saved yet.";
-      return;
-    }
-
-    historyStatus.textContent =
-      `${incidents.length} recent incident(s)`;
-
-    historyList.innerHTML = incidents.map((incident) => {
-      const id = incident.id ?? incident.incident_id;
-      const severity = incident.severity || "Unknown";
-      const summary = incident.summary || "Incident analysis";
-      const analyzedAt = incident.analyzed_at || "Date unavailable";
-
-      return `
-        <article class="history-item">
-          <div class="history-item-main">
-            <span class="severity ${escapeHtml(
-              String(severity).toLowerCase()
-            )}">
-              ${escapeHtml(severity)}
-            </span>
-
-            <strong>${escapeHtml(summary)}</strong>
-
-            <small>${escapeHtml(analyzedAt)}</small>
-          </div>
-
-          <button
-            type="button"
-            class="view-incident-btn"
-            data-incident-id="${escapeHtml(String(id ?? ""))}"
-          >
-            View details →
-          </button>
-        </article>
-      `;
-    }).join("");
-
-  } catch (error) {
-    historyStatus.textContent =
-      "Unable to load incident history.";
-
-    historyList.innerHTML =
-      `<div class="error">${escapeHtml(error.message)}</div>`;
-  }
-}
-
-// --------------------------------------------------
-// View saved incident details
-// --------------------------------------------------
-
-historyList.addEventListener("click", async (event) => {
-  const button = event.target.closest(".view-incident-btn");
-
-  if (!button) return;
-
-  const incidentId = button.dataset.incidentId;
-
-  if (!incidentId) {
-    alert("Incident ID is missing.");
-    return;
-  }
-
-  historyDetails.classList.remove("hidden");
-
-  historyDetailContent.innerHTML =
-    "<p class='loading'>Loading incident details...</p>";
-
-  try {
-    const response = await fetch(
-      `/api/history/${encodeURIComponent(incidentId)}`
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Could not load incident details");
-    }
-
-    // Some APIs wrap the report inside a report property
-    const report = data.report || data;
-
-    renderHistoryDetails(report);
-
-    historyDetails.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-  } catch (error) {
-    historyDetailContent.innerHTML =
-      `<div class="error">${escapeHtml(error.message)}</div>`;
-  }
-});
-
-// --------------------------------------------------
-// Render saved incident report
-// --------------------------------------------------
-
-function renderHistoryDetails(data) {
-  const list = (items) =>
-    (items || [])
-      .map(item => `<li>${escapeHtml(String(item))}</li>`)
-      .join("");
-
-  historyDetailContent.innerHTML = `
-    <div class="summary">
-      ${escapeHtml(data.summary || "Saved incident report")}
-    </div>
-
-    <div class="metrics">
-      <div class="metric">
-        <small>SEVERITY</small>
-        <strong class="severity ${escapeHtml(
-          String(data.severity || "unknown").toLowerCase()
-        )}">
-          ${escapeHtml(data.severity || "Unknown")}
-        </strong>
-      </div>
-
-      <div class="metric">
-        <small>LIKELY CAUSE</small>
-        <strong>${escapeHtml(data.likely_cause || "Unknown")}</strong>
-      </div>
-    </div>
-
-    <div class="result-block">
-      <h3>Evidence from logs</h3>
-      <ul>${list(data.evidence)}</ul>
-    </div>
-
-    <div class="result-block">
-      <h3>Suggested resolution steps</h3>
-      <ol>${list(data.resolution_steps)}</ol>
-    </div>
-
-    <div class="result-meta">
-      ${escapeHtml(data.mode || "")}
-      · ${escapeHtml(data.analyzed_at || "")}
-    </div>
-  `;
-}
-
-// --------------------------------------------------
-// History buttons
-// --------------------------------------------------
-
-refreshHistoryBtn.addEventListener("click", loadIncidentHistory);
-
-closeHistoryBtn.addEventListener("click", () => {
-  historyDetails.classList.add("hidden");
-});
 
 // --------------------------------------------------
 // HTML escaping
@@ -333,6 +203,3 @@ function escapeHtml(value) {
     "'": "&#39;"
   }[character]));
 }
-
-// Load history when the page opens
-loadIncidentHistory();

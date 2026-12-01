@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Incident History | OpsPilot AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="history-page">
+
+    <main class="history-page-container">
+
+        <header class="history-page-header">
+            <div>
+                <p class="history-eyebrow">INCIDENT MANAGEMENT</p>
+                <h1>Project history</h1>
+                <p class="history-subtitle">
+                    Review your previously analyzed incidents.
+                </p>
+            </div>
+
+            <div class="history-header-actions">
+                <button id="refresh-history-btn" class="history-action-btn">
+                    Refresh ↻
+                </button>
+
+                <button id="back-history-btn" class="history-action-btn">
+                    Back to workspace
+                </button>
+            </div>
+        </header>
+
+        <section class="history-content">
+
+            <p id="history-status" class="history-status">
+                Loading incident history...
+            </p>
+
+            <div id="history-list" class="history-list"></div>
+
+            <section id="history-details" class="history-details hidden">
+                <div class="history-details-header">
+                    <h2>Full incident report</h2>
+
+                    <button id="close-history-details" class="history-action-btn">
+                        Close ×
+                    </button>
+                </div>
+
+                <div id="history-detail-content"></div>
+            </section>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='history.js') }}"></script>
+
+</body>
+</html>

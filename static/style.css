@@ -12,3 +12,454 @@ label{display:block;font-size:13px;font-weight:600;margin:14px 0 9px}textarea{wi
 button{font-family:inherit;cursor:pointer}#submit-btn{margin-top:20px;width:100%;border:0;border-radius:10px;padding:14px 18px;background:var(--accent);color:#09201b;font-weight:700;font-size:14px;display:flex;justify-content:center;gap:12px;align-items:center}#submit-btn:disabled{opacity:.65;cursor:wait}.demo{display:flex;align-items:center;gap:12px;margin-top:15px}.demo button{background:transparent;border:1px solid #34425c;border-radius:8px;padding:8px 12px;color:#c4d3e9;font-size:12px}.demo span{color:#72839f;font-size:12px}
 .hidden{display:none}.summary{color:#c3d1e7;line-height:1.6;padding:14px;background:#0d1526;border-radius:10px}.metrics{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:14px 0}.metric{background:#0c1424;border:1px solid #26334b;border-radius:10px;padding:15px}.metric small{display:block;color:#8192ae;font-size:10px;letter-spacing:1px;margin-bottom:8px}.metric strong{font-size:14px}.severity{display:inline-block;padding:5px 9px;border-radius:6px;background:#24344a}.severity.high,.severity.critical{color:#ffb2a8;background:#44252e}.severity.medium{color:#ffdc9a;background:#403522}.severity.low{color:#9cebd4;background:#1c3a36}.result-block{margin-top:20px}.result-block h3{font:600 15px 'Space Grotesk';margin-bottom:10px}.result-block ul,.result-block ol{padding-left:22px;color:#b9c8df;line-height:1.8;font-size:13px}.source-tags{display:flex;flex-wrap:wrap;gap:8px}.result-meta{margin-top:22px;color:#71819b;font-size:11px}.notice,.error{margin-top:12px;padding:12px;border-radius:8px;background:#382b20;color:#ffd49a;font-size:12px;overflow-wrap:anywhere}.loading{color:var(--muted);padding:16px}.footnote{text-align:center;color:#63728c;font-size:11px;margin:30px 0}.spinner{width:14px;height:14px;border:2px solid #27574b;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:650px){.layout{margin-top:38px}.panel{padding:20px}.status{display:none}.metrics{grid-template-columns:1fr}.upload{flex-wrap:wrap}.upload input{width:100%;margin-left:0}.intro h1{letter-spacing:-1px}}
+
+
+
+
+/* History panel readable colors */
+
+#history-panel {
+    background-color: #f1f5f9 !important;
+    color: #1e293b !important;
+}
+
+/* Each history project card */
+#history-list article.history-item {
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    border: 2px solid #cbd5e1 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Project name and headings */
+#history-list h3,
+#history-list h4,
+#history-list strong,
+#history-list small,
+#history-list p,
+#history-list li {
+    color: #1e293b !important;
+}
+
+/* Date and time */
+#history-list small {
+    color: #475569 !important;
+}
+
+/* Error logs box */
+#history-list .history-log-block {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+/* Error log text */
+#history-list .history-log-block pre {
+    color: #0f172a !important;
+    background-color: transparent !important;
+}
+
+/* Suggested solutions box */
+#history-list .history-suggestions {
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+/* View report button */
+#history-list .view-incident-btn {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border: none !important;
+    padding: 10px 16px !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+}
+
+
+
+/* Navy theme history cards */
+
+#history-panel {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+}
+
+/* Individual project container */
+#history-list article.history-item {
+    background-color: #172554 !important;
+    color: #ffffff !important;
+    border: 1px solid #3b4f82 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Project name and headings */
+#history-list h3,
+#history-list h4,
+#history-list strong,
+#history-list p,
+#history-list li {
+    color: #ffffff !important;
+}
+
+/* Date and supporting text */
+#history-list small {
+    color: #cbd5e1 !important;
+}
+
+/* Error logs box */
+#history-list .history-log-block {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    border: 1px solid #334155 !important;
+    border-radius: 10px !important;
+}
+
+#history-list .history-log-block pre {
+    color: #ffffff !important;
+    background-color: transparent !important;
+}
+
+/* Suggested solutions box */
+#history-list .history-suggestions {
+    background-color: #1e3a8a !important;
+    color: #ffffff !important;
+    border: 1px solid #3b4f82 !important;
+    border-radius: 10px !important;
+}
+
+#history-list .history-suggestions li {
+    color: #ffffff !important;
+}
+
+/* View full report button */
+#history-list .view-incident-btn {
+    background-color: #3b82f6 !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 10px 16px !important;
+    cursor: pointer !important;
+}
+
+
+
+
+/* Separate history cards with proper spacing */
+
+#history-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+    padding: 12px 4px 20px !important;
+}
+
+/* Individual project card */
+#history-list .history-item {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 0 8px 0 !important;
+    padding: 24px !important;
+
+    background: #172554 !important;
+    border: 1px solid #3b4f82 !important;
+    border-radius: 16px !important;
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22) !important;
+    box-sizing: border-box !important;
+}
+
+/* Space between content inside each card */
+#history-list .history-item-main {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+}
+
+/* Project title */
+#history-list .history-item h3 {
+    margin: 0 !important;
+    font-size: 20px !important;
+    color: #ffffff !important;
+}
+
+/* Date */
+#history-list .history-item small {
+    color: #cbd5e1 !important;
+}
+
+/* Logs and suggestions separated inside card */
+#history-list .history-log-block,
+#history-list .history-suggestions {
+    margin-top: 8px !important;
+    padding: 18px !important;
+    border-radius: 12px !important;
+}
+
+/* Button spacing */
+#history-list .view-incident-btn {
+    margin-top: 10px !important;
+    align-self: flex-start !important;
+}
+
+
+
+
+/* History page header layout */
+.history-page-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 24px !important;
+    width: 100% !important;
+}
+
+/* Buttons at top-right */
+.history-header-actions {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+}
+
+/* Refresh and Back buttons */
+.history-header-actions .history-action-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    min-height: 42px !important;
+    padding: 10px 18px !important;
+
+    background: #2563EB !important;
+    color: #FFFFFF !important;
+
+    border: 1px solid #3B82F6 !important;
+    border-radius: 10px !important;
+
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+
+    cursor: pointer !important;
+    transition: background 0.2s ease,
+                transform 0.2s ease !important;
+}
+
+/* Hover effect */
+.history-header-actions .history-action-btn:hover {
+    background: #1D4ED8 !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Refresh button slightly smaller */
+#refresh-history-btn {
+    min-width: 105px !important;
+}
+
+/* Back to workspace button */
+#back-history-btn {
+    min-width: 165px !important;
+}
+
+/* Mobile responsive */
+@media (max-width: 700px) {
+    .history-page-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    .history-header-actions {
+        justify-content: flex-start !important;
+        margin-left: 0 !important;
+        flex-wrap: wrap !important;
+    }
+}
+
+
+
+
+
+/* Add space around history page content */
+.history-page-container {
+    padding: 32px 36px !important;
+    box-sizing: border-box !important;
+}
+
+/* Keep buttons away from page edges */
+.history-header-actions {
+    margin-top: 12px !important;
+    margin-right: 12px !important;
+    gap: 14px !important;
+}
+
+/* Softer, lighter blue buttons */
+.history-header-actions .history-action-btn {
+    background: #60A5FA !important;
+    color: #0F172A !important;
+
+    border: 1px solid #93C5FD !important;
+    border-radius: 12px !important;
+
+    min-height: 44px !important;
+    padding: 11px 20px !important;
+
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+/* Lighter hover color */
+.history-header-actions .history-action-btn:hover {
+    background: #93C5FD !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Mobile spacing */
+@media (max-width: 700px) {
+    .history-page-container {
+        padding: 20px 16px !important;
+    }
+
+    .history-header-actions {
+        margin: 8px 0 0 0 !important;
+    }
+}
+
+
+
+
+/* Main workspace buttons */
+#submit-btn,
+#demo-btn,
+#toggle-history-btn {
+    min-height: 46px !important;
+    padding: 12px 24px !important;
+
+    background: #60A5FA !important;
+    color: #0F172A !important;
+
+    border: 1px solid #93C5FD !important;
+    border-radius: 12px !important;
+
+    font-size: 15px !important;
+    font-weight: 600 !important;
+
+    cursor: pointer !important;
+
+    transition: background 0.2s ease,
+                transform 0.2s ease !important;
+}
+
+/* Button hover */
+#submit-btn:hover,
+#demo-btn:hover,
+#toggle-history-btn:hover {
+    background: #93C5FD !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Analyze button */
+#submit-btn {
+    min-width: 180px !important;
+}
+
+/* Demo and History buttons */
+#demo-btn,
+#toggle-history-btn {
+    min-width: 140px !important;
+}
+
+/* Disabled Analyze button */
+#submit-btn:disabled {
+    opacity: 0.65 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+
+/* Mobile button sizing */
+@media (max-width: 600px) {
+    #submit-btn,
+    #demo-btn,
+    #toggle-history-btn {
+        min-height: 44px !important;
+        padding: 10px 18px !important;
+        font-size: 14px !important;
+    }
+}
+
+
+
+.history-card-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.delete-incident-btn {
+    min-height: 42px;
+    padding: 10px 20px;
+
+    background: #FCA5A5;
+    color: #7F1D1D;
+
+    border: 1px solid #F87171;
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.delete-incident-btn:hover {
+    background: #F87171;
+}
+
+.delete-incident-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+
+
+/* Place incident action buttons at card bottom */
+.history-card-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    margin-top: 20px !important;
+    gap: 12px !important;
+}
+
+/* Delete button at bottom-right */
+.delete-incident-btn {
+    margin-left: auto !important;
+    align-self: flex-end !important;
+}
+
+
+/* Responsive position */
+@media (max-width: 600px) {
+    #toggle-history-btn {
+        top: 16px !important;
+        right: 16px !important;
+    }
+}
+
+
+#toggle-history-btn {
+    position: absolute !important;
+    top: 124px !important;
+    right: 32px !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 9999 !important;
+}

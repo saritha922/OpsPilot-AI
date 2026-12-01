@@ -16,6 +16,7 @@
         <small>Incident intelligence</small>
       </div>
     </div>
+
     <span class="status"><i></i> Troubleshooting workspace</span>
   </header>
 
@@ -47,6 +48,16 @@
       </div>
 
       <form id="analyze-form">
+        <label for="project_name">Project name</label>
+        <input
+          id="project_name"
+          name="project_name"
+          type="text"
+          placeholder="Example: Payment API"
+          maxlength="100"
+          required
+        >
+
         <label for="log_text">Error logs</label>
         <textarea
           id="log_text"
@@ -81,6 +92,13 @@
       </div>
     </section>
 
+    <!-- History button -->
+    <section class="history-toggle-section">
+      <button type="button" id="toggle-history-btn">
+        <span>▤</span> History
+      </button>
+    </section>
+
     <!-- Analysis results -->
     <section
       id="results"
@@ -97,21 +115,27 @@
       <div id="result-content"></div>
     </section>
 
-    <!-- Incident History -->
-    <section class="panel history-panel">
+    <!-- Hidden incident history -->
+    <section id="history-panel" class="panel history-panel hidden">
       <div class="panel-heading">
         <div>
           <p class="eyebrow">INCIDENT MANAGEMENT</p>
-          <h2>Incident history</h2>
-          <p>Review previously analyzed incidents.</p>
+          <h2>Project history</h2>
+          <p>Each analyzed incident is saved separately.</p>
         </div>
-        <button type="button" id="refresh-history-btn">
-          Refresh ↻
-        </button>
+
+        <div>
+          <button type="button" id="refresh-history-btn">
+            Refresh ↻
+          </button>
+          <button type="button" id="close-history-btn">
+            Close ×
+          </button>
+        </div>
       </div>
 
       <div id="history-status" aria-live="polite">
-        Loading incident history...
+        Click History to view saved incidents.
       </div>
 
       <div id="history-list"></div>

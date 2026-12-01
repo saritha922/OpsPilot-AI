@@ -29,7 +29,6 @@ os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
 ALLOWED_EXTENSIONS = {"txt", "log", "json"}
 
-# SQLite database location
 INSTANCE_DIR = PROJECT_DIR / "instance"
 INSTANCE_DIR.mkdir(exist_ok=True)
 
@@ -50,11 +49,11 @@ def get_db_connection():
 
 
 # --------------------------------------------------
-# 3. Create database table
+# 3. Create and update database table
 # --------------------------------------------------
 
 def initialize_database():
-    """Create incident history table if it does not exist."""
+    """Create the history table and add new columns if needed."""
 
     with get_db_connection() as connection:
 
@@ -65,14 +64,39 @@ def initialize_database():
                 severity TEXT,
                 summary TEXT,
                 likely_cause TEXT,
-                report_json TEXT NOT NULL
+                report_json TEXT NOT NULL,
+                project_name TEXT NOT NULL DEFAULT 'Untitled project',
+                log_text TEXT NOT NULL DEFAULT ''
             )
         """)
+
+        # Check existing database columns
+        columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(incidents)"
+            ).fetchall()
+        }
+
+        # Add project_name to an older database
+        if "project_name" not in columns:
+            connection.execute("""
+                ALTER TABLE incidents
+                ADD COLUMN project_name TEXT
+                NOT NULL DEFAULT 'Untitled project'
+            """)
+
+        # Add log_text to an older database
+        if "log_text" not in columns:
+            connection.execute("""
+                ALTER TABLE incidents
+                ADD COLUMN log_text TEXT
+                NOT NULL DEFAULT ''
+            """)
 
         connection.commit()
 
 
-# Initialize database when the app starts
 initialize_database()
 
 
@@ -81,7 +105,7 @@ initialize_database()
 # --------------------------------------------------
 
 def save_incident(result):
-    """Save an incident assessment and return its database ID."""
+    """Save an incident and return its database ID."""
 
     report_json = json.dumps(
         result,
@@ -96,15 +120,19 @@ def save_incident(result):
                 severity,
                 summary,
                 likely_cause,
-                report_json
+                report_json,
+                project_name,
+                log_text
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (
             result.get("analyzed_at", ""),
             result.get("severity", "Unknown"),
             result.get("summary", ""),
             result.get("likely_cause", ""),
-            report_json
+            report_json,
+            result.get("project_name", "Untitled project"),
+            result.get("log_text", "")
         ))
 
         connection.commit()
@@ -120,6 +148,9 @@ def save_incident(result):
 def index():
     return render_template("index.html")
 
+@app.route("/history")
+def history_page():
+    return render_template("history.html")
 
 # --------------------------------------------------
 # 6. Analyze incident
@@ -128,12 +159,28 @@ def index():
 @app.post("/api/analyze")
 def analyze():
 
+    project_name = request.form.get(
+        "project_name",
+        ""
+    ).strip()
+
     log_text = request.form.get(
         "log_text",
         ""
     ).strip()
 
     file = request.files.get("log_file")
+
+    # Validate project name
+    if not project_name:
+        return jsonify({
+            "error": "Please enter a project name."
+        }), 400
+
+    if len(project_name) > 100:
+        return jsonify({
+            "error": "Project name must be 100 characters or less."
+        }), 400
 
     # Handle uploaded log file
     if file and file.filename:
@@ -156,7 +203,7 @@ def analyze():
             errors="replace"
         ).strip()
 
-    # Validate input
+    # Validate logs
     if not log_text:
         return jsonify({
             "error": "Paste an error log or upload a log file."
@@ -167,17 +214,17 @@ def analyze():
             "error": "Log is too large. Keep it under 40,000 characters."
         }), 400
 
-    # Analyze logs using RAG + Gemini/local fallback
+    # Analyze logs
     result = analyze_logs(log_text)
+
+    result["project_name"] = project_name
+    result["log_text"] = log_text
 
     result["analyzed_at"] = datetime.now().strftime(
         "%Y-%m-%d %H:%M:%S"
     )
 
-    # --------------------------------------------------
-    # Save only actual incidents to SQLite
-    # --------------------------------------------------
-
+    # Save actual incidents to history
     if result.get("mode") != "Local healthy-log detection":
 
         try:
@@ -202,12 +249,11 @@ def analyze():
             "Skipping incident history save."
         )
 
-    # Return analysis result to frontend
     return jsonify(result)
 
 
 # --------------------------------------------------
-# 7. Get incident history
+# 7. Get project history
 # --------------------------------------------------
 
 @app.get("/api/history")
@@ -222,16 +268,38 @@ def incident_history():
                     analyzed_at,
                     severity,
                     summary,
-                    likely_cause
+                    likely_cause,
+                    project_name,
+                    log_text,
+                    report_json
                 FROM incidents
                 ORDER BY id DESC
                 LIMIT 50
             """).fetchall()
 
-        incidents = [
-            dict(row)
-            for row in rows
-        ]
+        incidents = []
+
+        for row in rows:
+
+            incident = dict(row)
+
+            # Get saved analysis suggestions
+            try:
+                report = json.loads(
+                    incident.get("report_json") or "{}"
+                )
+            except json.JSONDecodeError:
+                report = {}
+
+            incident["resolution_steps"] = report.get(
+                "resolution_steps",
+                []
+            )
+
+            # Remove full JSON from the history list response
+            incident.pop("report_json", None)
+
+            incidents.append(incident)
 
         return jsonify({
             "incidents": incidents,
@@ -287,6 +355,34 @@ def get_incident(incident_id):
         return jsonify({
             "error": "Could not retrieve incident."
         }), 500
+
+
+
+@app.delete("/api/history/<int:incident_id>")
+def delete_incident(incident_id):
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.execute(
+            "DELETE FROM incidents WHERE id = ?",
+            (incident_id,)
+        )
+
+        conn.commit()
+
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Incident not found"}), 404
+
+        return jsonify({
+            "success": True,
+            "message": "Incident deleted successfully"
+        })
+
+    finally:
+        conn.close()
+
+
+
 
 
 # --------------------------------------------------
