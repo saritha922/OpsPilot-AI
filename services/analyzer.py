@@ -55,9 +55,10 @@ KNOWLEDGE = [
             "importerror"
         ],
         "guidance": (
-            "Check the active Python environment and install the missing "
-            "package. For example: python -m pip install requests. "
-            "Add the dependency to requirements.txt."
+            "Check the active Python environment and identify the missing "
+"package from the error message. Install the corresponding "
+"package using python -m pip install <package_name>. "
+"Add the dependency to requirements.txt."
         )
     },
     {
